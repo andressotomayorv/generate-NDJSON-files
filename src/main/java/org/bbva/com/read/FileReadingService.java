@@ -1,4 +1,6 @@
 package org.bbva.com.read;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -10,6 +12,7 @@ import java.util.stream.Stream;
 public class FileReadingService {
     private static final Logger LOG = LoggerFactory.getLogger(FileReadingService.class);
     private final Path originPath;
+    private final ObjectMapper mapper = new ObjectMapper();
 
     public FileReadingService(Path originPath) {
         this.originPath = originPath;
@@ -29,7 +32,12 @@ public class FileReadingService {
         return Files.list(originPath).filter(path -> path.toString().endsWith(".json"))
                 .map(path -> {
                     try {
-                        return Files.readString(path);
+                        String stringValue = Files.readString(path);
+                        return stringValue.contains("\n") || stringValue.contains("\r") ? stringValue
+                                .replace("\r\n", "")
+                                .replace("\n", "")
+                                .replace("\r", "") : stringValue;
+
                     } catch (IOException e) {
                         throw new RuntimeException(e);
                     }
@@ -44,5 +52,4 @@ public class FileReadingService {
             throw new RuntimeException(e);
         }
     }
-
 }

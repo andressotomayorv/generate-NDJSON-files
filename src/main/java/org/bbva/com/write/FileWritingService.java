@@ -34,7 +34,7 @@ public class FileWritingService {
         this.deleteAndCreateDestinationDirectory(destinationPath);
         LOG.info("Start writing");
         if (this.totalFiles == 0) throw new RuntimeException("Files not found");
-        ExecutorService executor = Executors.newFixedThreadPool(3);
+        ExecutorService executor = Executors.newFixedThreadPool(2);
         executor.submit(this::initQueue);
         executor.submit(this::startWriting);
         executor.shutdown();
@@ -52,17 +52,13 @@ public class FileWritingService {
         int remainder = totalFiles % linesPerFile;
 
         int totalFilesToCreate = fullFiles + (remainder > 0 ? 1 : 0);
-
         if (totalFilesToCreate == 0) {
             return;
         }
 
-        ExecutorService executor = Executors.newFixedThreadPool(totalFilesToCreate);
-
+        ExecutorService executor = Executors.newFixedThreadPool(12);
         for (int i = 0; i < totalFilesToCreate; i++) {
-
             final int linesToWrite;
-
             if (i < fullFiles) {
                 linesToWrite = linesPerFile;
             } else {
@@ -71,8 +67,7 @@ public class FileWritingService {
 
             executor.submit(() -> {
 
-                Path file = destinationPath.resolve(
-                        "partition-" + partitionNumber.incrementAndGet() + ".ndjson");
+                Path file = destinationPath.resolve("partition-" + partitionNumber.incrementAndGet() + ".ndjson");
 
                 try (BufferedWriter writer = Files.newBufferedWriter(
                         file,
@@ -80,9 +75,7 @@ public class FileWritingService {
                         StandardOpenOption.APPEND)) {
 
                     for (int j = 0; j < linesToWrite; j++) {
-
                         String line = queue.take();
-
                         writer.write(line);
                         writer.newLine();
                     }
@@ -94,7 +87,6 @@ public class FileWritingService {
 
             });
         }
-
         executor.shutdown();
 
         try {
