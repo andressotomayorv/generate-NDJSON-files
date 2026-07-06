@@ -1,5 +1,6 @@
 package org.bbva.com.write;
 
+import org.bbva.com.exceptions.FileNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,7 +34,7 @@ public class FileWritingService {
     public void start() {
         this.deleteAndCreateDestinationDirectory(destinationPath);
         LOG.info("Start writing");
-        if (this.totalFiles == 0) throw new RuntimeException("Files not found");
+        if (this.totalFiles == 0) throw new FileNotFoundException("Files not found");
         ExecutorService executor = Executors.newFixedThreadPool(2);
         executor.submit(this::initQueue);
         executor.submit(this::startWriting);
@@ -42,7 +43,7 @@ public class FileWritingService {
             if (!executor.awaitTermination(1, TimeUnit.HOURS)) executor.shutdownNow();
         } catch (InterruptedException e) {
             executor.shutdownNow();
-            throw new RuntimeException(e);
+            Thread.currentThread().interrupt();
         }
     }
 
@@ -82,7 +83,6 @@ public class FileWritingService {
 
                 } catch (IOException | InterruptedException e) {
                     Thread.currentThread().interrupt();
-                    throw new RuntimeException(e);
                 }
 
             });
@@ -96,7 +96,6 @@ public class FileWritingService {
         } catch (InterruptedException e) {
             executor.shutdownNow();
             Thread.currentThread().interrupt();
-            throw new RuntimeException(e);
         }
     }
 
@@ -105,7 +104,7 @@ public class FileWritingService {
             try {
                 queue.put(line);
             } catch (InterruptedException e) {
-                throw new RuntimeException(e);
+                Thread.currentThread().interrupt();
             }
         });
         filesToBeProcessed.close();
@@ -116,7 +115,7 @@ public class FileWritingService {
             try {
                 Files.createDirectory(destinationPath);
             } catch (IOException e) {
-                throw new RuntimeException(e);
+                throw new IllegalStateException(e);
             }
             return;
         }
@@ -125,7 +124,7 @@ public class FileWritingService {
                 try {
                     Files.delete(path);
                 } catch (IOException e) {
-                    throw new RuntimeException(e);
+                    throw new IllegalStateException(e);
                 }
             });
             Files.createDirectory(destinationPath);
