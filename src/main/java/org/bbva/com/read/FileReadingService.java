@@ -1,6 +1,5 @@
 package org.bbva.com.read;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -12,7 +11,6 @@ import java.util.stream.Stream;
 public class FileReadingService {
     private static final Logger LOG = LoggerFactory.getLogger(FileReadingService.class);
     private final Path originPath;
-    private final ObjectMapper mapper = new ObjectMapper();
 
     public FileReadingService(Path originPath) {
         this.originPath = originPath;

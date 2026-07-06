@@ -5,8 +5,6 @@ import org.bbva.com.write.FileWritingService;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class FileProcessingService {
     private final ValidationExecute validationExecute;
